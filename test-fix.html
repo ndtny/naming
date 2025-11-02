@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修复测试 - AI取名</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .test-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            display: none;
+            padding: 20px;
+        }
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+        .name-card {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .name-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .name-details {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🔧 DOM修复测试</h1>
+
+        <div class="test-form">
+            <div class="form-group">
+                <label for="surname">姓氏：</label>
+                <input type="text" id="surname" value="胡" placeholder="请输入姓氏">
+            </div>
+            <div class="form-group">
+                <label for="gender">性别：</label>
+                <select id="gender">
+                    <option value="male">男</option>
+                    <option value="female">女</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="birthDate">出生日期：</label>
+                <input type="date" id="birthDate" value="1999-11-01">
+            </div>
+            <div class="form-group">
+                <label for="style">风格偏好：</label>
+                <select id="style">
+                    <option value="寓意深远">💎 寓意深远</option>
+                    <option value="皇室贵气">👑 皇室贵气</option>
+                    <option value="书香气质">🎓 书香气质</option>
+                    <option value="传统经典">🏛️ 传统经典</option>
+                    <option value="简约清爽">⚪ 简约清爽</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="test-button" onclick="testAINaming()">
+            🚀 测试AI取名（修复版）
+        </button>
+
+        <div class="loading" id="loading">
+            <p>⏳ 正在调用AI服务生成名字...</p>
+            <p>请稍候，AI正在学习优秀案例特征...</p>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <section class="results-section" id="resultsSection">
+            <!-- 结果内容将通过JavaScript动态生成 -->
+        </section>
+    </div>
+
+    <!-- 引入必要的脚本 -->
+    <script src="src/js/style-reference-names.js"></script>
+    <script src="src/js/ai-naming-service-new.js"></script>
+
+    <script>
+        async function testAINaming() {
+            const loading = document.getElementById('loading');
+            const resultsSection = document.getElementById('resultsSection');
+
+            loading.style.display = 'block';
+            resultsSection.style.display = 'none';
+
+            try {
+                // 收集表单数据
+                const formData = {
+                    surname: document.getElementById('surname').value,
+                    gender: document.getElementById('gender').value,
+                    birthDate: document.getElementById('birthDate').value,
+                    birthTime: '',
+                    preferences: ['meaningful'], // 简化处理
+                    preferredChars: '',
+                    avoidChars: ''
+                };
+
+                // AI参数
+                const aiParams = {
+                    provider: 'qianfan',
+                    apiKey: 'bce-v3/ALTAK-8fa8QfkHrE88kq9SRxUTZ/fa8d7801bc5f2d98674e70d2fc7aa4e799150fdb',
+                    strategy: 'balanced',
+                    temperature: 0.5,
+                    maxNames: 6,
+                    style: document.getElementById('style').value
+                };
+
+                console.log('🎯 开始测试AI取名...');
+                console.log('表单数据:', formData);
+                console.log('AI参数:', { ...aiParams, apiKey: '***已配置***' });
+
+                // 调用AI服务
+                const aiService = new window.AINamingService();
+                const names = await aiService.generateNamesWithAI({
+                    ...formData,
+                    ...aiParams
+                });
+
+                console.log('✅ AI生成完成，返回', names?.length || 0, '个名字');
+
+                if (names && names.length > 0) {
+                    displayResults(formData, names);
+                } else {
+                    throw new Error('AI没有返回任何名字');
+                }
+
+            } catch (error) {
+                console.error('❌ 测试失败:', error);
+                displayError(error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function displayResults(formData, names) {
+            const resultsSection = document.getElementById('resultsSection');
+
+            let resultsHTML = `
+                <div class="results-container">
+                    <h3>🎯 AI生成结果</h3>
+
+                    <div class="basic-info">
+                        <h4>基本信息</h4>
+                        <p><strong>姓氏：</strong>${formData.surname}</p>
+                        <p><strong>性别：</strong>${formData.gender === 'male' ? '男' : '女'}</p>
+                        <p><strong>出生日期：</strong>${formData.birthDate}</p>
+                    </div>
+
+                    <div class="ai-names">
+                        <h4>AI推荐名字</h4>
+            `;
+
+            names.forEach((nameData, index) => {
+                const quality = evaluateQuality(nameData);
+                resultsHTML += `
+                    <div class="name-card">
+                        <div class="name-text">${index + 1}. ${nameData.name}</div>
+                        <div class="name-details">
+                            <strong>拼音：</strong>${nameData.pinyin || 'N/A'}<br>
+                            <strong>寓意：</strong>${nameData.meaning || 'N/A'}<br>
+                            <strong>质量评分：</strong>${quality.score}/50<br>
+                            <strong>评价：</strong>${quality.comment}
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsHTML += `
+                    </div>
+                </div>
+            `;
+
+            resultsSection.innerHTML = resultsHTML;
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayError(errorMessage) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.innerHTML = `
+                <div class="error">
+                    <h3>❌ 测试失败</h3>
+                    <p><strong>错误信息：</strong>${errorMessage}</p>
+                    <p>请检查控制台日志获取更多详细信息。</p>
+                </div>
+            `;
+            resultsSection.style.display = 'block';
+        }
+
+        function evaluateQuality(nameData) {
+            let score = 20; // 基础分
+            let comment = '基础合格';
+
+            if (!nameData.name) return { score: 0, comment: '名字为空' };
+
+            const name = nameData.name;
+            const surname = '胡';
+            const givenName = name.replace(surname, '');
+
+            // 检查是否使用优秀用字
+            const goodChars = ['煜', '辰', '景', '行', '君', '墨', '承', '轩', '泽', '瑞', '瑾', '瑜', '逸', '睿', '嘉', '树'];
+            if (goodChars.some(char => givenName.includes(char))) {
+                score += 15;
+                comment += '；使用了优秀用字';
+            }
+
+            // 检查寓意
+            if (nameData.meaning && nameData.meaning.length > 8) {
+                score += 10;
+                comment += '；寓意丰富';
+            }
+
+            // 检查音韵
+            if (nameData.pinyin) {
+                score += 5;
+                comment += '；注音标准';
+            }
+
+            return {
+                score: Math.min(score, 50),
+                comment
+            };
+        }
+
+        // 页面加载时的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔧 DOM修复测试页面已加载');
+            console.log('检查必要元素：');
+            console.log('- resultsSection:', document.getElementById('resultsSection') ? '✅ 存在' : '❌ 不存在');
+            console.log('- loading:', document.getElementById('loading') ? '✅ 存在' : '❌ 不存在');
+        });
+    </script>
+</body>
+</html>

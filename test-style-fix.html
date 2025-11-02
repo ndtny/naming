@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风格匹配修复测试 - 彻底解决李钢田问题</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .problem-analysis {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 5px solid #ffc107;
+        }
+        .problem-analysis h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        .problem-analysis ul {
+            color: #856404;
+            line-height: 1.8;
+        }
+        .test-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .test-button {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+        }
+        .test-button:hover {
+            background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            display: none;
+            padding: 20px;
+        }
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+        .style-test {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 5px solid #007bff;
+        }
+        .style-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+        .name-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .name-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+        .name-card.invalid {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .name-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .name-details {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .validation-result {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+        .validation-result.valid {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .validation-result.invalid {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .summary {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        .summary h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🔧 风格匹配修复测试</h1>
+
+        <div class="problem-analysis">
+            <h3>⚠️ 李钢田问题分析</h3>
+            <ul>
+                <li><strong>问题：</strong>选择"艺术灵气"风格，却生成了"李钢田"这种完全不符合风格的名字</li>
+                <li><strong>原因：</strong>AI没有严格学习风格特征，缺乏强制用字约束</li>
+                <li><strong>错误：</strong>"钢"字是工业用字，与艺术灵气完全相反</li>
+                <li><strong>后果：</strong>用户选择风格毫无意义，生成质量严重下降</li>
+            </ul>
+        </div>
+
+        <div class="test-form">
+            <h3>测试参数设置</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="surname">姓氏：</label>
+                    <input type="text" id="surname" value="李" placeholder="请输入姓氏">
+                </div>
+                <div class="form-group">
+                    <label for="gender">性别：</label>
+                    <select id="gender">
+                        <option value="male">男</option>
+                        <option value="female">女</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="birthDate">出生日期：</label>
+                    <input type="date" id="birthDate" value="1999-11-01">
+                </div>
+                <div class="form-group">
+                    <label for="style">测试风格：</label>
+                    <select id="style">
+                        <option value="艺术灵气">🎨 艺术灵气（重点测试）</option>
+                        <option value="书香气质">🎓 书香气质</option>
+                        <option value="皇室贵气">👑 皇室贵气</option>
+                        <option value="简约清爽">⚪ 简约清爽</option>
+                        <option value="独特个性">🎯 独特个性</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="test-button" onclick="testStyleFix()">
+                🚅 测试风格修复效果
+            </button>
+
+            <div class="loading" id="loading">
+                <p>⏳ 正在生成名字...</p>
+                <p>请稍候，AI正在严格遵循风格约束...</p>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <!-- 测试结果将在这里显示 -->
+        </div>
+    </div>
+
+    <!-- 引入必要的脚本 -->
+    <script src="src/js/style-reference-names.js"></script>
+    <script src="src/js/style-validator.js"></script>
+    <script src="src/js/ai-naming-service-fixed.js"></script>
+
+    <script>
+        let testResults = {
+            totalGenerated: 0,
+            validCount: 0,
+            invalidCount: 0,
+            details: []
+        };
+
+        async function testStyleFix() {
+            const loading = document.getElementById('loading');
+            const resultsSection = document.getElementById('resultsSection');
+
+            loading.style.display = 'block';
+            resultsSection.style.display = 'block';
+
+            // 重置测试结果
+            testResults = {
+                totalGenerated: 0,
+                validCount: 0,
+                invalidCount: 0,
+                details: []
+            };
+
+            try {
+                // 收集表单数据
+                const formData = {
+                    surname: document.getElementById('surname').value,
+                    gender: document.getElementById('gender').value,
+                    birthDate: document.getElementById('birthDate').value,
+                    birthTime: '',
+                    preferences: [],
+                    preferredChars: '',
+                    avoidChars: ''
+                };
+
+                const selectedStyle = document.getElementById('style').value;
+
+                // AI参数
+                const aiParams = {
+                    provider: 'qianfan',
+                    apiKey: 'bce-v3/ALTAK-8fa8QfkHrE88kq9SRxUTZ/fa8d7801bc5f2d98674e70d2fc7aa4e799150fdb',
+                    strategy: 'balanced',
+                    temperature: 0.4, // 降低温度，更严格
+                    maxNames: 10,
+                    style: selectedStyle
+                };
+
+                console.log(`🎯 开始测试${selectedStyle}风格修复...`);
+                console.log('表单数据:', formData);
+                console.log('AI参数:', { ...aiParams, apiKey: '***已配置***' });
+
+                // 调用AI服务
+                const aiService = new window.AINamingServiceFixed();
+                const names = await aiService.generateNamesWithAI({
+                    ...formData,
+                    ...aiParams
+                });
+
+                console.log(`✅ AI生成完成，返回${names?.length || 0}个名字`);
+
+                if (names && names.length > 0) {
+                    // 对每个名字进行严格验证
+                    const validator = new window.StyleValidator();
+                    const validationResults = [];
+
+                    names.forEach((nameData, index) => {
+                        const validation = validator.validateStyle(nameData.name, selectedStyle, formData.gender);
+
+                        testResults.totalGenerated++;
+
+                        if (validation.valid) {
+                            testResults.validCount++;
+                        } else {
+                            testResults.invalidCount++;
+                        }
+
+                        testResults.details.push({
+                            name: nameData.name,
+                            valid: validation.valid,
+                            score: validation.score,
+                            reason: validation.reason,
+                            meaning: nameData.meaning,
+                            pinyin: nameData.pinyin
+                        });
+
+                        validationResults.push({
+                            nameData,
+                            validation
+                        });
+                    });
+
+                    displayTestResults(formData, selectedStyle, validationResults);
+                } else {
+                    throw new Error('AI没有返回任何名字');
+                }
+
+            } catch (error) {
+                console.error('❌ 测试失败:', error);
+                displayError(error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function displayTestResults(formData, styleName, validationResults) {
+            const resultsSection = document.getElementById('resultsSection');
+
+            let resultsHTML = `
+                <div class="summary">
+                    <h3>📊 测试结果总结</h3>
+                    <p><strong>测试风格：</strong>${styleName}</p>
+                    <p><strong>姓氏：</strong>${formData.surname}</p>
+                    <p><strong>性别：</strong>${formData.gender === 'male' ? '男' : '女'}</p>
+                    <p><strong>总生成：</strong>${testResults.totalGenerated} 个名字</p>
+                    <p><strong>✅ 符合风格：</strong>${testResults.validCount} 个</p>
+                    <p><strong>❌ 不符合风格：</strong>${testResults.invalidCount} 个</p>
+                    <p><strong>🎯 成功率：</strong>${((testResults.validCount / testResults.totalGenerated) * 100).toFixed(1)}%</p>
+                </div>
+
+                <div class="style-test">
+                    <h3 class="style-title">${styleName} - 风格验证结果</h3>
+                    <div class="name-grid">
+            `;
+
+            validationResults.forEach((result, index) => {
+                const { nameData, validation } = result;
+                const isValid = validation.valid;
+                const cardClass = isValid ? 'name-card' : 'name-card invalid';
+                const validationClass = isValid ? 'validation-result valid' : 'validation-result invalid';
+
+                resultsHTML += `
+                    <div class="${cardClass}">
+                        <div class="name-text">${index + 1}. ${nameData.name}</div>
+                        <div class="name-details">
+                            <strong>拼音：</strong>${nameData.pinyin || 'N/A'}<br>
+                            <strong>寓意：</strong>${nameData.meaning || 'N/A'}<br>
+                            <strong>评分：</strong>${validation.score}/50
+                        </div>
+                        <div class="${validationClass}">
+                            <strong>验证结果：</strong>${validation.reason}
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsHTML += `
+                    </div>
+                </div>
+            `;
+
+            // 添加成功/失败判断
+            if (testResults.invalidCount === 0) {
+                resultsHTML += `
+                    <div class="success">
+                        <h3>🎉 测试成功！</h3>
+                        <p>所有生成的名字都严格符合${styleName}风格，没有出现类似"李钢田"的风格不匹配问题。</p>
+                    </div>
+                `;
+            } else {
+                resultsHTML += `
+                    <div class="error">
+                        <h3>⚠️ 测试发现问题</h3>
+                        <p>仍有${testResults.invalidCount}个名字不符合${styleName}风格，需要进一步优化生成规则。</p>
+                    </div>
+                `;
+            }
+
+            resultsSection.innerHTML = resultsHTML;
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayError(errorMessage) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.innerHTML = `
+                <div class="error">
+                    <h3>❌ 测试失败</h3>
+                    <p><strong>错误信息：</strong>${errorMessage}</p>
+                    <p>请检查控制台日志获取更多详细信息。</p>
+                </div>
+            `;
+            resultsSection.style.display = 'block';
+        }
+
+        // 页面加载时的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔧 风格匹配修复测试页面已加载');
+            console.log('检查必要组件：');
+            console.log('- StyleValidator:', typeof window.StyleValidator !== 'undefined' ? '✅ 已加载' : '❌ 未加载');
+            console.log('- AINamingServiceFixed:', typeof window.AINamingServiceFixed !== 'undefined' ? '✅ 已加载' : '❌ 未加载');
+            console.log('- styleReferenceNames:', typeof window.getStyleReferenceNames !== 'undefined' ? '✅ 已加载' : '❌ 未加载');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI取名测试 - 胡姓男孩</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .test-info {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .test-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .results {
+            margin-top: 30px;
+        }
+        .name-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+        .name-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .name-details {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            display: none;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+        }
+        .comparison {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .excellent {
+            color: #155724;
+            font-weight: bold;
+        }
+        .poor {
+            color: #721c24;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🎯 AI取名质量测试</h1>
+
+        <div class="test-info">
+            <h3>测试参数：</h3>
+            <p><strong>姓氏：</strong>胡</p>
+            <p><strong>性别：</strong>男</p>
+            <p><strong>出生日期：</strong>1999-11-01</p>
+            <p><strong>风格偏好：</strong>💎 寓意深远、👑 皇室贵气</p>
+            <p><strong>AI模型：</strong>百度千帆 deepseek-v3.1-250821</p>
+            <p><strong>温度参数：</strong>0.5（稳定输出）</p>
+        </div>
+
+        <div class="comparison">
+            <h3>🔥 用户提供的优秀参考案例：</h3>
+            <p class="excellent">胡煜辰、胡景行、胡君墨、胡承轩、胡泽瑞、胡子谦、胡瑾瑜、胡逸轩、胡睿泽、胡嘉树</p>
+
+            <h3>❌ 必须避免的劣质名字：</h3>
+            <p class="poor">胡稳道、胡钢和、胡定固、胡铁柱、胡建国、胡卫东</p>
+        </div>
+
+        <button class="test-button" onclick="testAINaming()">
+            🚀 开始测试AI取名
+        </button>
+
+        <div class="loading" id="loading">
+            <p>⏳ 正在调用AI服务生成高质量名字...</p>
+            <p>请稍候，AI正在学习优秀案例特征...</p>
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        async function testAINaming() {
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+
+            loading.style.display = 'block';
+            results.innerHTML = '';
+
+            try {
+                // 模拟表单数据
+                const testData = {
+                    surname: '胡',
+                    gender: 'male',
+                    birthDate: '1999-11-01',
+                    birthTime: '',
+                    preferences: ['meaningful', 'elegant'],
+                    preferredChars: '',
+                    avoidChars: ''
+                };
+
+                // AI设置
+                const aiSettings = {
+                    provider: 'qianfan',
+                    apiKey: 'bce-v3/ALTAK-8fa8QfkHrE88kq9SRxUTZ/fa8d7801bc5f2d98674e70d2fc7aa4e799150fdb',
+                    strategy: 'balanced',
+                    temperature: 0.5,
+                    maxNames: 12
+                };
+
+                // 调用AI服务
+                const response = await fetch('/api/ai-generate-name', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ...testData,
+                        ...aiSettings
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const aiNames = await response.json();
+
+                if (aiNames && aiNames.length > 0) {
+                    displayResults(aiNames);
+                } else {
+                    throw new Error('AI没有返回任何名字');
+                }
+
+            } catch (error) {
+                console.error('测试失败:', error);
+                results.innerHTML = `
+                    <div class="error">
+                        <h3>❌ 测试失败</h3>
+                        <p>错误信息：${error.message}</p>
+                        <p>请检查AI服务是否正常运行。</p>
+                    </div>
+                `;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function displayResults(names) {
+            const results = document.getElementById('results');
+
+            let html = '<h3>🎯 AI生成结果：</h3>';
+
+            names.forEach((nameData, index) => {
+                const quality = evaluateQuality(nameData);
+                html += `
+                    <div class="name-item">
+                        <div class="name-text">${index + 1}. ${nameData.name}</div>
+                        <div class="name-details">
+                            <strong>拼音：</strong>${nameData.pinyin || 'N/A'}<br>
+                            <strong>寓意：</strong>${nameData.meaning || 'N/A'}<br>
+                            <strong>五行：</strong>${nameData.wuxing || 'N/A'}<br>
+                            <strong>质量评分：</strong>${quality.score}/50<br>
+                            <strong>评价：</strong>${quality.comment}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="comparison">
+                    <h3>📊 质量对比分析：</h3>
+                    <p>请对比AI生成的名字与用户提供的优秀案例：</p>
+                    <p class="excellent">优秀标准：胡煜辰、胡景行、胡君墨（用字文雅、寓意深刻、气质不凡）</p>
+                    <p>AI是否达到了这个水准？</p>
+                </div>
+            `;
+
+            results.innerHTML = html;
+        }
+
+        function evaluateQuality(nameData) {
+            let score = 0;
+            let comment = '';
+
+            if (!nameData.name) return { score: 0, comment: '名字为空' };
+
+            const name = nameData.name;
+            const surname = '胡';
+            const givenName = name.replace(surname, '');
+
+            // 检查是否使用老派俗气字
+            const badChars = ['稳', '固', '钢', '铁', '石', '根', '柱', '建', '卫', '福', '贵'];
+            if (badChars.some(char => givenName.includes(char))) {
+                return { score: 5, comment: '使用了老派俗气字，质量极差' };
+            }
+
+            // 检查是否使用优秀用字
+            const goodChars = ['煜', '辰', '景', '行', '君', '墨', '承', '轩', '泽', '瑞', '瑾', '瑜', '逸', '睿', '嘉', '树'];
+            if (goodChars.some(char => givenName.includes(char))) {
+                score += 15;
+                comment += '使用了优秀用字；';
+            }
+
+            // 检查寓意
+            if (nameData.meaning && nameData.meaning.length > 10) {
+                score += 10;
+                comment += '寓意丰富；';
+            }
+
+            // 检查音韵（简单检查）
+            if (nameData.pinyin) {
+                score += 5;
+                comment += '注音标准；';
+            }
+
+            // 检查整体感觉
+            const elegantChars = ['文', '雅', '书', '香', '气', '质', '品', '德'];
+            if (elegantChars.some(char => nameData.meaning && nameData.meaning.includes(char))) {
+                score += 10;
+                comment += '体现文化底蕴；';
+            }
+
+            // 基础分
+            score += 10;
+            comment += '基础合格';
+
+            return {
+                score: Math.min(score, 50),
+                comment: comment || '质量一般'
+            };
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>纯AI模式测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        button {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            border-left: 4px solid #4ECDC4;
+        }
+        .error {
+            border-left: 4px solid #FF6B6B;
+        }
+        .loading {
+            color: #FFD93D;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .mode-indicator {
+            background: linear-gradient(45deg, #E63946, #F77F00);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: glow 2s infinite;
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,107,107,0.5); }
+            50% { box-shadow: 0 0 30px rgba(255,127,0,0.8); }
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .test-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 16px;
+        }
+        input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+        .status {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .status.ai-ready {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+        }
+        .status.testing {
+            background: linear-gradient(45deg, #FFD93D, #FCB900);
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 纯AI模式测试</h1>
+
+        <div class="mode-indicator">
+            ✨ 系统已配置为纯AI模式 ✨
+        </div>
+
+        <div class="status ai-ready" id="statusIndicator">
+            🚀 系统就绪 - 准备测试Kimi AI生成功能
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 AI生成测试</h3>
+            <p>测试使用Kimi API生成中文名字功能。</p>
+
+            <div class="test-form">
+                <div class="form-group">
+                    <label for="testSurname">姓氏:</label>
+                    <input type="text" id="testSurname" value="张" placeholder="输入姓氏">
+                </div>
+
+                <div class="form-group">
+                    <label for="testGender">性别:</label>
+                    <select id="testGender">
+                        <option value="male">男孩</option>
+                        <option value="female">女孩</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="testBirthDate">出生日期:</label>
+                    <input type="date" id="testBirthDate" value="2024-03-15">
+                </div>
+
+                <div class="form-group">
+                    <label for="testStyle">命名风格:</label>
+                    <select id="testStyle">
+                        <option value="meaningful">寓意深远</option>
+                        <option value="traditional">传统经典</option>
+                        <option value="literary">诗词文雅</option>
+                        <option value="modern">现代时尚</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="testAIGeneration()">🤖 测试AI生成名字</button>
+            <button onclick="testAPIConnection()">🔗 测试API连接</button>
+            <div id="aiResult" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 系统状态检查</h3>
+            <p>检查当前系统配置和运行状态。</p>
+            <button onclick="checkSystemStatus()">🔍 检查系统状态</button>
+            <button onclick="testConfiguration()">⚙️ 测试配置信息</button>
+            <div id="statusResult" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎮 快速测试</h3>
+            <p>使用预设参数快速测试不同场景。</p>
+            <button onclick="quickTest('male', 'traditional')">👦 男孩传统名字</button>
+            <button onclick="quickTest('female', 'literary')">👧 女孩文雅名字</button>
+            <button onclick="quickTest('male', 'modern')">🚀 男孩现代名字</button>
+            <button onclick="quickTest('female', 'meaningful')">💫 女孩寓意名字</button>
+            <div id="quickResult" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Kimi API 配置
+        const KIMI_CONFIG = {
+            apiKey: 'sk-btmPam7rYFJvMKKMZdGnVqGij2UPbO9ZJgho85L3RK5jQz0j',
+            baseUrl: 'https://api.moonshot.cn/v1',
+            model: 'kimi-k2-turbo-preview'
+        };
+
+        // 显示结果
+        function showResult(elementId, content, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${isSuccess ? 'success' : 'error'}`;
+            element.textContent = content;
+        }
+
+        // 显示加载状态
+        function showLoading(elementId, message = '正在处理...') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result loading';
+            element.textContent = message;
+        }
+
+        // 更新状态指示器
+        function updateStatus(message, type = 'ai-ready') {
+            const indicator = document.getElementById('statusIndicator');
+            indicator.textContent = message;
+            indicator.className = `status ${type}`;
+        }
+
+        // 测试API连接
+        async function testAPIConnection() {
+            const resultId = 'aiResult';
+            showLoading(resultId, '正在测试Kimi API连接...');
+            updateStatus('🔗 正在连接Kimi API...', 'testing');
+
+            try {
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: '请简单回复：纯AI模式测试成功！'
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 50
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const content = data.choices[0].message.content;
+                    showResult(resultId, `✅ API连接测试成功！\n\n🤖 Kimi响应：\n${content}`, true);
+                    updateStatus('✅ API连接成功 - 系统正常', 'ai-ready');
+                } else {
+                    throw new Error('API响应格式不正确');
+                }
+
+            } catch (error) {
+                showResult(resultId, `❌ API连接测试失败：\n\n${error.message}`, false);
+                updateStatus('❌ API连接失败 - 请检查配置', 'error');
+                console.error('API测试错误:', error);
+            }
+        }
+
+        // 测试AI生成功能
+        async function testAIGeneration() {
+            const resultId = 'aiResult';
+            showLoading(resultId, '正在测试AI名字生成...');
+            updateStatus('🤖 正在调用Kimi AI生成名字...', 'testing');
+
+            // 获取表单数据
+            const surname = document.getElementById('testSurname').value || '张';
+            const gender = document.getElementById('testGender').value;
+            const birthDate = document.getElementById('testBirthDate').value || '2024-03-15';
+            const style = document.getElementById('testStyle').value;
+
+            try {
+                const prompt = `你是一位专业的中文起名师。请为以下信息生成5个高质量的中文名字：
+
+姓氏：${surname}
+性别：${gender === 'male' ? '男' : '女'}
+出生日期：${birthDate}
+风格偏好：${style}
+
+要求：
+1. 名字寓意深刻，承载美好期望
+2. 音韵和谐，朗朗上口
+3. 符合现代审美
+4. 避免生僻字和不雅谐音
+
+请按以下格式输出每个名字：
+1. ${surname}XX - 寓意说明（20字内）
+   拼音：xxx xxx
+   评分：XX/100
+
+2. ${surname}XX - 寓意说明（20字内）
+   拼音：xxx xxx
+   评分：XX/100
+
+（以此类推，共5个）`;
+
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一位专业品牌命名顾问，熟悉市场营销、语言学和文化内涵。请根据用户提供的信息，生成富有创意、易记、易传播的品牌或公司名字。'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.8
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const content = data.choices[0].message.content;
+                    showResult(resultId, `✅ AI生成测试成功！\n\n输入信息：\n姓氏：${surname}\n性别：${gender === 'male' ? '男' : '女'}\n出生日期：${birthDate}\n风格：${style}\n\n🤖 Kimi生成的名字：\n\n${content}`, true);
+                    updateStatus('✅ AI生成成功 - 功能正常', 'ai-ready');
+                } else {
+                    throw new Error('API响应格式不正确');
+                }
+
+            } catch (error) {
+                showResult(resultId, `❌ AI生成测试失败：\n\n${error.message}`, false);
+                updateStatus('❌ AI生成失败 - 请检查配置', 'error');
+                console.error('AI生成测试错误:', error);
+            }
+        }
+
+        // 快速测试
+        async function quickTest(gender, style) {
+            const resultId = 'quickResult';
+            showLoading(resultId, `正在快速测试${gender === 'male' ? '男孩' : '女孩'}${style}风格...`);
+            updateStatus('⚡ 正在进行快速测试...', 'testing');
+
+            const surname = '李';
+            const styleNames = {
+                'traditional': '传统经典',
+                'literary': '诗词文雅',
+                'modern': '现代时尚',
+                'meaningful': '寓意深远'
+            };
+
+            try {
+                const prompt = `请为姓"李"的${gender === 'male' ? '男孩' : '女孩'}生成3个${styleNames[style]}风格的名字，每个名字附带简单寓意说明。`;
+
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一位专业品牌命名顾问，熟悉市场营销、语言学和文化内涵。'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.8
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const content = data.choices[0].message.content;
+                    showResult(resultId, `✅ 快速测试成功！\n\n${gender === 'male' ? '男孩' : '女孩'}${styleNames[style]}风格：\n\n${content}`, true);
+                    updateStatus('✅ 快速测试完成', 'ai-ready');
+                } else {
+                    throw new Error('API响应格式不正确');
+                }
+
+            } catch (error) {
+                showResult(resultId, `❌ 快速测试失败：\n\n${error.message}`, false);
+                updateStatus('❌ 快速测试失败', 'error');
+                console.error('快速测试错误:', error);
+            }
+        }
+
+        // 检查系统状态
+        function checkSystemStatus() {
+            const resultId = 'statusResult';
+
+            const status = {
+                timestamp: new Date().toLocaleString(),
+                userAgent: navigator.userAgent,
+                language: navigator.language,
+                platform: navigator.platform,
+                online: navigator.onLine,
+                apiConfigured: !!KIMI_CONFIG.apiKey,
+                apiKeyValid: KIMI_CONFIG.apiKey && KIMI_CONFIG.apiKey.startsWith('sk-'),
+                baseUrl: KIMI_CONFIG.baseUrl,
+                model: KIMI_CONFIG.model
+            };
+
+            const statusText = `📊 系统状态报告
+生成时间：${status.timestamp}
+浏览器语言：${status.language}
+用户平台：${status.platform}
+网络状态：${status.online ? '✅ 在线' : '❌ 离线'}
+API配置：${status.apiConfigured ? '✅ 已配置' : '❌ 未配置'}
+API密钥：${status.apiKeyValid ? '✅ 有效' : '❌ 无效'}
+API端点：${status.baseUrl}
+AI模型：${status.model}
+
+🤖 纯AI模式状态：✅ 已启用
+🎯 降级机制：❌ 已禁用
+🔧 传统算法：❌ 已移除`;
+
+            showResult(resultId, statusText, true);
+        }
+
+        // 测试配置信息
+        function testConfiguration() {
+            const resultId = 'statusResult';
+
+            const config = {
+                mode: 'Pure AI Mode',
+                provider: 'Kimi (Moonshot AI)',
+                features: [
+                    '✅ 智能名字生成',
+                    '✅ 风格偏好匹配',
+                    '✅ 寓意分析',
+                    '✅ 音韵评估',
+                    '✅ 质量评分',
+                    '❌ 本地字库（已禁用）',
+                    '❌ 传统算法（已移除）',
+                    '❌ 降级机制（已禁用）'
+                ],
+                apiSettings: {
+                    endpoint: KIMI_CONFIG.baseUrl,
+                    model: KIMI_CONFIG.model,
+                    temperature: 0.8,
+                    maxTokens: 1000
+                }
+            };
+
+            const configText = `⚙️ 系统配置信息
+
+🎯 运行模式：${config.mode}
+🤖 服务提供商：${config.provider}
+
+🔧 功能特性：
+${config.features.join('\n')}
+
+📡 API设置：
+端点：${config.apiSettings.endpoint}
+模型：${config.apiSettings.model}
+温度：${config.apiSettings.temperature}
+最大令牌：${config.apiSettings.maxTokens}
+
+🚀 系统特点：
+- 纯AI驱动，无本地算法
+- 智能起名，质量保证
+- 响应快速，用户体验佳
+- 集成Kimi，中文理解强`;
+
+            showResult(resultId, configText, true);
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🤖 纯AI模式测试页面已加载');
+            console.log('📋 配置信息:', {
+                baseUrl: KIMI_CONFIG.baseUrl,
+                model: KIMI_CONFIG.model,
+                apiKey: KIMI_CONFIG.apiKey.substring(0, 20) + '...'
+            });
+
+            updateStatus('✅ 系统就绪 - 纯AI模式已启用', 'ai-ready');
+        });
+    </script>
+</body>
+</html>

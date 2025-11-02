@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 AI取名功能调试测试</h1>
+
+    <div class="test-section">
+        <h3>1. 测试传统算法</h3>
+        <button class="test-button" onclick="testTraditionalNaming()">测试传统取名</button>
+        <div id="traditionalResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>2. 测试千帆API</h3>
+        <button class="test-button" onclick="testQianfanAPI()">测试千帆API</button>
+        <div id="qianfanResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>3. 测试AI配置</h3>
+        <button class="test-button" onclick="testAIConfig()">测试AI配置</button>
+        <div id="configResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>4. 完整流程测试</h3>
+        <button class="test-button" onclick="testFullFlow()">完整取名流程</button>
+        <div id="fullFlowResult" class="result"></div>
+    </div>
+
+    <!-- 加载必要的脚本 -->
+    <script src="src/js/main.js"></script>
+    <script src="src/js/ai-config.js"></script>
+    <script src="src/js/ai-naming-service.js"></script>
+    <script src="src/js/ai-ui-integration.js"></script>
+
+    <script>
+        // 等待所有脚本加载完成
+        window.addEventListener('DOMContentLoaded', function() {
+            initializeNamingTool();
+        });
+
+        function showResult(elementId, content, isError = false) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = content;
+            element.className = 'result ' + (isError ? 'error' : 'success');
+        }
+
+        async function testTraditionalNaming() {
+            try {
+                showResult('traditionalResult', '正在测试传统算法...');
+
+                if (!window.namingTool) {
+                    showResult('traditionalResult', '❌ 命名工具未初始化', true);
+                    return;
+                }
+
+                // 模拟表单数据
+                const testData = {
+                    surname: '张',
+                    gender: 'male',
+                    birthDate: '2025-01-01',
+                    birthTime: 'zi',
+                    avoidChars: [],
+                    preferences: ['traditional']
+                };
+
+                // 手动调用生成方法
+                await window.namingTool.generateTraditional(testData);
+
+                if (window.namingTool.currentNames && window.namingTool.currentNames.length > 0) {
+                    const names = window.namingTool.currentNames.slice(0, 3).map(n => n.fullName).join(', ');
+                    showResult('traditionalResult', `✅ 传统算法测试成功！生成的名字：${names}`);
+                } else {
+                    showResult('traditionalResult', '❌ 传统算法未生成名字', true);
+                }
+            } catch (error) {
+                showResult('traditionalResult', `❌ 传统算法测试失败：${error.message}`, true);
+            }
+        }
+
+        async function testQianfanAPI() {
+            try {
+                showResult('qianfanResult', '正在测试千帆API...');
+
+                const API_KEY = 'bce-v3/ALTAK-8fa8QfkHrE88kq9SRxUTZ/fa8d7801bc5f2d98674e70d2fc7aa4e799150fdb';
+                const BASE_URL = 'https://qianfan.baidubce.com/v2/chat/completions';
+
+                const response = await fetch(BASE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-v3.1-250821',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一位专业的中文起名师。'
+                            },
+                            {
+                                role: 'user',
+                                content: '请为姓张的男孩生成3个中文名字，按JSON格式返回。'
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 500
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const content = data.choices[0].message.content;
+                    showResult('qianfanResult', `✅ 千帆API测试成功！<br>响应内容：${content.substring(0, 200)}...`);
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    showResult('qianfanResult', `❌ 千帆API请求失败：${response.status} - ${JSON.stringify(errorData)}`, true);
+                }
+            } catch (error) {
+                showResult('qianfanResult', `❌ 千帆API测试失败：${error.message}`, true);
+            }
+        }
+
+        function testAIConfig() {
+            try {
+                showResult('configResult', '正在检查AI配置...');
+
+                const checks = [];
+
+                // 检查AI服务类
+                if (window.AINamingService) {
+                    checks.push('✅ AINamingService 类已加载');
+                } else {
+                    checks.push('❌ AINamingService 类未加载');
+                }
+
+                // 检查AI配置
+                if (window.AI_CONFIG) {
+                    checks.push('✅ AI_CONFIG 已加载');
+                } else {
+                    checks.push('❌ AI_CONFIG 未加载');
+                }
+
+                // 检查UI集成
+                if (window.AIUIIntegration) {
+                    checks.push('✅ AIUIIntegration 类已加载');
+                } else {
+                    checks.push('❌ AIUIIntegration 类未加载');
+                }
+
+                // 检查初始化
+                if (window.aiUI) {
+                    checks.push('✅ AI UI 已初始化');
+                } else {
+                    checks.push('❌ AI UI 未初始化');
+                }
+
+                showResult('configResult', checks.join('<br>'));
+            } catch (error) {
+                showResult('configResult', `❌ 配置检查失败：${error.message}`, true);
+            }
+        }
+
+        async function testFullFlow() {
+            try {
+                showResult('fullFlowResult', '正在测试完整流程...');
+
+                // 1. 初始化AI服务
+                if (!window.aiUI || !window.aiUI.isAIEnabled) {
+                    showResult('fullFlowResult', '❌ 请先启用AI功能', true);
+                    return;
+                }
+
+                // 2. 检查配置
+                const settings = JSON.parse(localStorage.getItem('aiSettings') || '{}');
+                if (!settings.apiKey) {
+                    showResult('fullFlowResult', '❌ 请先配置API密钥', true);
+                    return;
+                }
+
+                // 3. 测试完整流程
+                const testData = {
+                    surname: '李',
+                    gender: 'female',
+                    birthDate: '2025-03-15',
+                    birthTime: 'mao',
+                    avoidChars: ['死', '病'],
+                    preferences: ['literary', 'meaningful']
+                };
+
+                showResult('fullFlowResult', '正在调用AI生成名字...');
+
+                const aiNames = await window.aiUI.generateNamesWithAI();
+
+                if (aiNames && aiNames.length > 0) {
+                    const names = aiNames.slice(0, 3).map((n, i) =>
+                        `${i+1}. ${n.name} - ${n.meaning || '寓意美好'}`
+                    ).join('<br>');
+                    showResult('fullFlowResult', `✅ 完整流程测试成功！<br><br>生成的名字：<br>${names}`);
+                } else {
+                    showResult('fullFlowResult', '❌ AI未生成名字，请检查配置', true);
+                }
+            } catch (error) {
+                showResult('fullFlowResult', `❌ 完整流程测试失败：${error.message}`, true);
+            }
+        }
+
+        function initializeNamingTool() {
+            try {
+                if (typeof ChineseNamingTool !== 'undefined') {
+                    window.namingTool = new ChineseNamingTool();
+                    console.log('命名工具初始化成功');
+                } else {
+                    console.error('ChineseNamingTool 类未找到');
+                }
+            } catch (error) {
+                console.error('初始化命名工具失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

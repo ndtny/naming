@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API频率限制说明</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 600px;
+        }
+        .icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        h1 {
+            color: #FF6B6B;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        .timer {
+            font-size: 3em;
+            font-weight: bold;
+            color: #4ECDC4;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            width: 0%;
+            transition: width 1s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .tips {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .tips h3 {
+            color: #4ECDC4;
+            margin-top: 0;
+        }
+        .tips ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .tips li {
+            margin: 8px 0;
+        }
+        .status {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px;
+        }
+        .status.waiting {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .status.ready {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        button {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .back-link {
+            color: #4ECDC4;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">⏱️</div>
+        <h1>API调用频率限制</h1>
+
+        <p style="font-size: 1.2em; color: #666; margin-bottom: 30px;">
+            系统检测到API调用过于频繁，正在自动等待重试...
+        </p>
+
+        <div class="timer" id="countdown">30</div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">0%</div>
+        </div>
+
+        <div class="status waiting" id="status">
+            ⏳ 正在等待...
+        </div>
+
+        <div class="tips">
+            <h3>💡 如何避免频率限制？</h3>
+            <ul>
+                <li>📱 <strong>耐心等待</strong>：每次生成后等待5-10秒</li>
+                <li>🎯 <strong>批量生成</strong>：一次获取多个名字供选择</li>
+                <li>💾 <strong>保存结果</strong>：将满意的名字保存到本地</li>
+                <li>🔄 <strong>避免刷新</strong>：不要频繁刷新页面</li>
+                <li>⚡ <strong>合理使用</strong>：为重要决策保留配额</li>
+            </ul>
+        </div>
+
+        <button id="retryBtn" disabled>
+            🔄 立即重试 (<span id="retryTime">30</span>秒)
+        </button>
+
+        <button onclick="goBack()">
+            🔙 返回主页
+        </button>
+
+        <a href="index.html" class="back-link">🏠 返回雅名轩主页</a>
+    </div>
+
+    <script>
+        let countdownTime = 30;
+        let totalTime = 30;
+        let countdownInterval;
+        let progressInterval;
+
+        // 更新倒计时
+        function updateCountdown() {
+            const timerElement = document.getElementById('countdown');
+            const retryBtn = document.getElementById('retryBtn');
+            const retryTimeElement = document.getElementById('retryTime');
+            const statusElement = document.getElementById('status');
+            const progressFill = document.getElementById('progressFill');
+
+            countdownTime--;
+            timerElement.textContent = countdownTime;
+            retryTimeElement.textContent = countdownTime;
+
+            // 更新进度条
+            const progress = ((totalTime - countdownTime) / totalTime) * 100;
+            progressFill.style.width = progress + '%';
+            progressFill.textContent = Math.round(progress) + '%';
+
+            if (countdownTime <= 0) {
+                clearInterval(countdownInterval);
+                timerElement.textContent = '✅ 准备就绪';
+                retryBtn.disabled = false;
+                retryBtn.innerHTML = '🚀 立即重试';
+                statusElement.className = 'status ready';
+                statusElement.innerHTML = '✅ 可以重新使用了！';
+
+                // 添加动画效果
+                timerElement.style.color = '#4ECDC4';
+                timerElement.style.animation = 'pulse 1s infinite';
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progressFill = document.getElementById('progressFill');
+            const currentProgress = parseFloat(progressFill.style.width) || 0;
+
+            if (currentProgress < 100) {
+                const newProgress = Math.min(currentProgress + 0.5, 100);
+                progressFill.style.width = newProgress + '%';
+                progressFill.textContent = Math.round(newProgress) + '%';
+            }
+        }
+
+        // 重试功能
+        function retry() {
+            const statusElement = document.getElementById('status');
+            statusElement.innerHTML = '🔄 正在重新连接...';
+            statusElement.className = 'status waiting';
+
+            // 模拟重新检查
+            setTimeout(() => {
+                window.close(); // 关闭当前窗口
+                if (window.opener) {
+                    window.opener.location.reload(); // 刷新父窗口
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }, 2000);
+        }
+
+        // 返回主页
+        function goBack() {
+            if (window.opener) {
+                window.close();
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定重试按钮事件
+            document.getElementById('retryBtn').addEventListener('click', retry);
+
+            // 启动倒计时
+            countdownInterval = setInterval(updateCountdown, 1000);
+
+            // 启动进度条更新
+            progressInterval = setInterval(updateProgress, 100);
+
+            // 初始更新
+            updateCountdown();
+
+            console.log('⏱️ 频率限制等待页面已启动');
+            console.log(`⏰ 等待时间: ${totalTime}秒`);
+        });
+
+        // 页面关闭时清理
+        window.addEventListener('beforeunload', function() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            if (progressInterval) clearInterval(progressInterval);
+        });
+    </script>
+</body>
+</html>

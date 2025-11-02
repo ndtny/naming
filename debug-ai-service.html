@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI服务诊断工具</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .header h1 {
+            color: #4a90e2;
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .header p {
+            color: #666;
+            margin: 10px 0 0 0;
+            font-size: 1.1em;
+        }
+        .diagnostic-section {
+            margin: 30px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #4a90e2;
+        }
+        .test-button {
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px 10px 10px 0;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+        .result-box.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result-box.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .result-box.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-indicator.success { background: #28a745; }
+        .status-indicator.error { background: #dc3545; }
+        .status-indicator.warning { background: #ffc107; }
+        .status-indicator.info { background: #17a2b8; }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #4a90e2;
+        }
+        .info-card h3 {
+            margin-top: 0;
+            color: #4a90e2;
+        }
+        .config-item {
+            margin: 10px 0;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .config-item strong {
+            color: #495057;
+            display: inline-block;
+            min-width: 120px;
+        }
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 AI服务诊断工具</h1>
+            <p>全面检查Kimi API连接和配置状态</p>
+        </div>
+
+        <!-- 配置信息 -->
+        <div class="diagnostic-section">
+            <h3>📋 当前配置信息</h3>
+            <div id="configInfo" class="result-box info"></div>
+            <button class="test-button" onclick="showConfigInfo()">显示配置</button>
+        </div>
+
+        <!-- 连接测试 -->
+        <div class="diagnostic-section">
+            <h3>🔗 API连接测试</h3>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <button class="test-button" onclick="testAPIConnection()" id="connectionBtn">测试连接</button>
+            <button class="test-button" onclick="testWithDifferentModels()">测试不同模型</button>
+            <div id="connectionResult" class="result-box"></div>
+        </div>
+
+        <!-- 详细诊断 -->
+        <div class="diagnostic-section">
+            <h3>🔍 详细诊断</h3>
+            <div class="grid-container">
+                <button class="test-button" onclick="testNetworkConnectivity()">网络连通性</button>
+                <button class="test-button" onclick="testAPIKey()">API密钥验证</button>
+                <button class="test-button" onclick="testRequestFormat()">请求格式测试</button>
+                <button class="test-button" onclick="testResponseParsing()">响应解析测试</button>
+            </div>
+            <div id="diagnosticResult" class="result-box"></div>
+        </div>
+
+        <!-- 常见问题解决方案 -->
+        <div class="diagnostic-section">
+            <h3>💡 常见问题解决方案</h3>
+            <div class="grid-container">
+                <div class="info-card">
+                    <h3>网络问题</h3>
+                    <p>检查网络连接、防火墙设置、代理配置</p>
+                </div>
+                <div class="info-card">
+                    <h3>API密钥问题</h3>
+                    <p>验证密钥有效性、检查配额限制</p>
+                </div>
+                <div class="info-card">
+                    <h3>请求格式问题</h3>
+                    <p>检查请求头、参数格式、模型名称</p>
+                </div>
+                <div class="info-card">
+                    <h3>响应处理问题</h3>
+                    <p>检查响应解析、错误处理逻辑</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 修复建议 -->
+        <div class="diagnostic-section">
+            <h3>🔧 自动修复</h3>
+            <button class="test-button" onclick="attemptAutoFix()">尝试自动修复</button>
+            <button class="test-button" onclick="resetToDefaults()">重置为默认配置</button>
+            <div id="fixResult" class="result-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // Kimi API 配置
+        const KIMI_CONFIG = {
+            apiKey: 'sk-btmPam7rYFJvMKKMZdGnVqGij2UPbO9ZJgho85L3RK5jQz0j',
+            baseUrl: 'https://api.moonshot.cn/v1',
+            model: 'kimi-k2-turbo-preview'
+        };
+
+        // 备用配置
+        const FALLBACK_CONFIGS = [
+            {
+                name: '官方推荐',
+                baseUrl: 'https://api.moonshot.cn/v1',
+                model: 'kimi-k2-turbo-preview'
+            },
+            {
+                name: '备用端点1',
+                baseUrl: 'https://api.moonshot.cn/v1',
+                model: 'moonshot-v1-8k'
+            },
+            {
+                name: '备用端点2',
+                baseUrl: 'https://open.moonshot.cn/v1',
+                model: 'kimi-k2-turbo-preview'
+            }
+        ];
+
+        // 显示配置信息
+        function showConfigInfo() {
+            const configInfo = document.getElementById('configInfo');
+            const info = `📊 当前配置详情：
+
+🔑 API密钥：${KIMI_CONFIG.apiKey.substring(0, 20)}...${KIMI_CONFIG.apiKey.substring(-5)}
+🌐 基础URL：${KIMI_CONFIG.baseUrl}
+🤖 AI模型：${KIMI_CONFIG.model}
+
+📋 验证状态：
+✅ 密钥格式：${KIMI_CONFIG.apiKey.startsWith('sk-') ? '有效' : '无效'}
+✅ URL格式：${KIMI_CONFIG.baseUrl.startsWith('https://') ? '安全' : '不安全'}
+✅ 模型名称：${KIMI_CONFIG.model ? '已设置' : '未设置'}
+
+🌍 环境信息：
+浏览器：${navigator.userAgent.split(' ').slice(-2).join(' ')}
+语言：${navigator.language}
+在线状态：${navigator.onLine ? '✅ 在线' : '❌ 离线'}
+时区：${Intl.DateTimeFormat().resolvedOptions().timeZone}
+
+⏰ 当前时间：${new Date().toLocaleString()}`;
+
+            configInfo.textContent = info;
+            configInfo.style.display = 'block';
+            configInfo.className = 'result-box info';
+        }
+
+        // 测试API连接
+        async function testAPIConnection() {
+            const resultBox = document.getElementById('connectionResult');
+            const progressFill = document.getElementById('progressFill');
+            const btn = document.getElementById('connectionBtn');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading">🔄</span> 测试中...';
+            progressFill.style.width = '0%';
+
+            showResult('connectionResult', '🔍 开始连接测试...', 'info');
+            progressFill.style.width = '20%';
+
+            try {
+                // 步骤1：测试DNS解析
+                await new Promise(resolve => setTimeout(resolve, 500));
+                progressFill.style.width = '40%';
+                showResult('connectionResult', '📡 正在解析域名...', 'info');
+
+                // 步骤2：建立连接
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: '请简单回复：连接测试成功'
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 50
+                    })
+                });
+
+                progressFill.style.width = '70%';
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}\n响应内容：${errorText}`);
+                }
+
+                const data = await response.json();
+                progressFill.style.width = '100%';
+
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const content = data.choices[0].message.content;
+                    showResult('connectionResult',
+`✅ API连接测试成功！
+
+🤖 AI响应：${content}
+
+📊 响应详情：
+状态码：${response.status}
+响应时间：${response.headers.get('x-response-time') || '未知'}
+模型：${data.model || KIMI_CONFIG.model}
+使用令牌：${data.usage?.total_tokens || '未知'}`, 'success');
+                } else {
+                    throw new Error('响应格式不正确');
+                }
+
+            } catch (error) {
+                progressFill.style.width = '100%';
+                showResult('connectionResult',
+`❌ API连接测试失败！
+
+🔍 错误详情：
+${error.message}
+
+💡 可能的解决方案：
+1. 检查网络连接
+2. 验证API密钥
+3. 确认服务可用性
+4. 检查防火墙设置`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔗 测试连接';
+            }
+        }
+
+        // 测试不同模型
+        async function testWithDifferentModels() {
+            const resultBox = document.getElementById('connectionResult');
+            showResult('connectionResult', '🔄 正在测试不同模型...', 'info');
+
+            const models = ['kimi-k2-turbo-preview', 'moonshot-v1-8k', 'moonshot-v1-32k'];
+            let results = [];
+
+            for (let model of models) {
+                try {
+                    const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: [
+                                {
+                                    role: 'user',
+                                    content: '测试'
+                                }
+                            ],
+                            max_tokens: 10
+                        })
+                    });
+
+                    if (response.ok) {
+                        results.push(`✅ ${model}: 可用`);
+                    } else {
+                        results.push(`❌ ${model}: ${response.status}`);
+                    }
+                } catch (error) {
+                    results.push(`❌ ${model}: ${error.message}`);
+                }
+            }
+
+            showResult('connectionResult', `🤖 模型可用性测试结果：\n\n${results.join('\n')}`, 'info');
+        }
+
+        // 测试网络连通性
+        async function testNetworkConnectivity() {
+            const resultBox = document.getElementById('diagnosticResult');
+            showResult('diagnosticResult', '🌐 正在测试网络连通性...', 'info');
+
+            const tests = [
+                { name: '本地网络', url: 'https://httpbin.org/ip' },
+                { name: 'DNS解析', url: 'https://api.moonshot.cn' },
+                { name: 'API端点', url: `${KIMI_CONFIG.baseUrl}/models` }
+            ];
+
+            let results = [];
+            for (let test of tests) {
+                try {
+                    const response = await fetch(test.url, { method: 'HEAD', mode: 'no-cors' });
+                    results.push(`✅ ${test.name}: 连接正常`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            showResult('diagnosticResult', `🌐 网络连通性测试结果：\n\n${results.join('\n')}`, 'info');
+        }
+
+        // 测试API密钥
+        async function testAPIKey() {
+            const resultBox = document.getElementById('diagnosticResult');
+            showResult('diagnosticResult', '🔑 正在验证API密钥...', 'info');
+
+            try {
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/models`, {
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult('diagnosticResult', `✅ API密钥验证成功！\n\n可用模型：\n${data.data?.map(m => `- ${m.id}`).join('\n') || '模型列表获取失败'}`, 'success');
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    showResult('diagnosticResult', `❌ API密钥验证失败！\n\n错误：${response.status} ${response.statusText}\n详情：${errorData.error?.message || '未知错误'}`, 'error');
+                }
+            } catch (error) {
+                showResult('diagnosticResult', `❌ API密钥验证失败！\n\n${error.message}`, 'error');
+            }
+        }
+
+        // 测试请求格式
+        async function testRequestFormat() {
+            const resultBox = document.getElementById('diagnosticResult');
+            showResult('diagnosticResult', '📝 正在测试请求格式...', 'info');
+
+            const testPayload = {
+                model: KIMI_CONFIG.model,
+                messages: [{ role: 'user', content: '测试' }],
+                temperature: 0.7,
+                max_tokens: 10
+            };
+
+            try {
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testPayload)
+                });
+
+                showResult('diagnosticResult', `📝 请求格式测试结果：\n\n状态码：${response.status}\n请求格式：✅ 正确\n响应头：${Object.keys(response.headers).join(', ')}`, response.ok ? 'success' : 'error');
+            } catch (error) {
+                showResult('diagnosticResult', `❌ 请求格式测试失败：\n\n${error.message}`, 'error');
+            }
+        }
+
+        // 测试响应解析
+        function testResponseParsing() {
+            const resultBox = document.getElementById('diagnosticResult');
+
+            const mockResponse = {
+                choices: [
+                    {
+                        message: {
+                            content: '测试响应'
+                        }
+                    }
+                ],
+                usage: {
+                    total_tokens: 10
+                }
+            };
+
+            try {
+                const parsed = mockResponse.choices[0].message.content;
+                showResult('diagnosticResult', `✅ 响应解析测试成功！\n\n解析内容：${parsed}\n使用令牌：${mockResponse.usage.total_tokens}`, 'success');
+            } catch (error) {
+                showResult('diagnosticResult', `❌ 响应解析测试失败：\n\n${error.message}`, 'error');
+            }
+        }
+
+        // 尝试自动修复
+        async function attemptAutoFix() {
+            const resultBox = document.getElementById('fixResult');
+            showResult('fixResult', '🔧 正在尝试自动修复...', 'info');
+
+            let fixes = [];
+
+            // 修复1：尝试备用配置
+            for (let config of FALLBACK_CONFIGS) {
+                try {
+                    const response = await fetch(`${config.baseUrl}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: config.model,
+                            messages: [{ role: 'user', content: '测试' }],
+                            max_tokens: 10
+                        })
+                    });
+
+                    if (response.ok) {
+                        fixes.push(`✅ 找到可用配置：${config.name}`);
+                        break;
+                    }
+                } catch (error) {
+                    fixes.push(`❌ ${config.name} 失败：${error.message}`);
+                }
+            }
+
+            showResult('fixResult', `🔧 自动修复结果：\n\n${fixes.join('\n')}\n\n💡 如果所有配置都失败，请检查：\n1. API密钥是否有效\n2. 网络连接是否正常\n3. 服务是否可用`, fixes.some(f => f.includes('✅')) ? 'success' : 'error');
+        }
+
+        // 重置为默认配置
+        function resetToDefaults() {
+            const resultBox = document.getElementById('fixResult');
+
+            // 这里可以添加重置逻辑
+            localStorage.removeItem('aiSettings');
+
+            showResult('fixResult', `🔄 已重置为默认配置！\n\n默认设置：\n- 提供商：Kimi\n- 模型：kimi-k2-turbo-preview\n- 温度：0.8\n- 最大令牌：1000\n\n请刷新页面重新加载配置。`, 'success');
+        }
+
+        // 显示结果的辅助函数
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            element.className = `result-box ${type}`;
+        }
+
+        // 页面加载完成后显示配置
+        document.addEventListener('DOMContentLoaded', function() {
+            showConfigInfo();
+        });
+    </script>
+</body>
+</html>

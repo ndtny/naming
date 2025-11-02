@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重置频率限制</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #FFD700;
+            margin-bottom: 30px;
+        }
+        button {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.3);
+        }
+        .info {
+            background: rgba(76, 205, 196, 0.2);
+            border: 1px solid #4ECDC4;
+        }
+        .warning {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid #FFC107;
+        }
+        .success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 API频率限制重置工具</h1>
+
+        <div class="status info">
+            <h3>当前设置</h3>
+            <p>📊 每分钟最多请求：<strong>3</strong> 次</p>
+            <p>⏱️ 请求间隔：<strong>5</strong> 秒</p>
+            <p>🔗 API提供商：<strong>Kimi (Moonshot)</strong></p>
+        </div>
+
+        <div class="status warning">
+            <h3>⚠️ 429错误解决方案</h3>
+            <p>如果遇到"429 Too Many Requests"错误：</p>
+            <ul style="text-align: left; display: inline-block;">
+                <li>点击下方"重置频率限制"按钮</li>
+                <li>等待至少5秒后再试</li>
+                <li>避免短时间内多次请求</li>
+                <li>检查API密钥的配额限制</li>
+            </ul>
+        </div>
+
+        <button onclick="resetRateLimit()">🔄 重置频率限制</button>
+        <button onclick="checkStatus()">📊 检查当前状态</button>
+        <button onclick="goBack()">🏠 返回主页</button>
+
+        <div id="statusResult" class="status" style="display: none; margin-top: 20px;"></div>
+    </div>
+
+    <script>
+        function resetRateLimit() {
+            try {
+                // 尝试访问AI服务实例并重置频率限制
+                if (window.aiUI && window.aiUI.aiService) {
+                    window.aiUI.aiService.requestTimes = [];
+                    showStatus('✅ 频率限制已重置！现在可以重新开始请求API了。', 'success');
+                } else {
+                    // 如果AI服务未加载，重置localStorage中的数据
+                    localStorage.removeItem('aiRequestTimes');
+                    localStorage.removeItem('aiRequestCount');
+                    showStatus('✅ 本地频率限制数据已清除！请刷新页面以确保完全重置。', 'success');
+                }
+            } catch (error) {
+                showStatus(`❌ 重置失败：${error.message}`, 'warning');
+            }
+        }
+
+        function checkStatus() {
+            let statusText = '📊 当前状态：\n\n';
+
+            if (window.aiUI && window.aiUI.aiService) {
+                const service = window.aiUI.aiService;
+                const now = Date.now();
+                const recentRequests = service.requestTimes.filter(time => now - time < 60000);
+
+                statusText += `• 最近1分钟请求数：${recentRequests.length}\n`;
+                statusText += `• 最大允许请求数：${service.maxRequestsPerMinute}\n`;
+                statusText += `• 最小请求间隔：${service.minRequestInterval/1000}秒\n`;
+
+                if (recentRequests.length > 0) {
+                    const lastRequest = recentRequests[recentRequests.length - 1];
+                    const timeSinceLast = now - lastRequest;
+                    statusText += `• 距离上次请求：${Math.floor(timeSinceLast/1000)}秒\n`;
+
+                    if (timeSinceLast < service.minRequestInterval) {
+                        const waitTime = Math.ceil((service.minRequestInterval - timeSinceLast) / 1000);
+                        statusText += `• 需要等待：${waitTime}秒\n`;
+                    }
+                }
+            } else {
+                statusText += '• AI服务未加载\n';
+                statusText += '• 请确保在主页面使用此功能\n';
+            }
+
+            showStatus(statusText, 'info');
+        }
+
+        function showStatus(message, type) {
+            const resultDiv = document.getElementById('statusResult');
+            resultDiv.textContent = message;
+            resultDiv.className = `status ${type}`;
+            resultDiv.style.display = 'block';
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        // 页面加载时检查状态
+        window.addEventListener('load', function() {
+            checkStatus();
+        });
+    </script>
+</body>
+</html>

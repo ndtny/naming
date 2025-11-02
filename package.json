@@ -1,0 +1,40 @@
+{
+  "name": "yayun-naming-tool",
+  "version": "2.0.0",
+  "description": "雅韵 - 专业的中文取名工具，结合生辰八字、五行理论、笔画数理，支持AI智能起名，用户可自定义心仪字符",
+  "main": "index.html",
+  "scripts": {
+    "dev": "live-server --port=3000 --open=index.html",
+    "build": "echo 'Build completed - Static files ready for deployment'",
+    "test": "echo 'No tests specified yet'",
+    "lint": "eslint src/js/*.js",
+    "format": "prettier --write src/**/*.{html,css,js}"
+  },
+  "keywords": [
+    "naming",
+    "chinese",
+    "baby-names",
+    "astrology",
+    "five-elements",
+    "bazi"
+  ],
+  "author": "Chinese Naming Tool",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "live-server": "^1.2.2",
+    "prettier": "^3.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/chinese-naming-tool.git"
+  },
+  "homepage": "https://your-username.github.io/chinese-naming-tool",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

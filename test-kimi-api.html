@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimi API 测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success {
+            border-left: 4px solid #28a745;
+        }
+        .error {
+            border-left: 4px solid #dc3545;
+        }
+        .loading {
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Kimi API 集成测试</h1>
+        <p>这个页面用于测试新的Kimi API集成是否正常工作。</p>
+
+        <div class="test-section">
+            <h3>📝 基础API连接测试</h3>
+            <p>测试基本的API连接和响应。</p>
+            <button onclick="testBasicConnection()">测试基础连接</button>
+            <div id="basicResult" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 命名功能测试</h3>
+            <p>测试使用Kimi API生成中文名字。</p>
+            <button onclick="testNamingFunction()">测试命名功能</button>
+            <div id="namingResult" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 完整工作流测试</h3>
+            <p>测试完整的取名工作流程。</p>
+            <button onclick="testFullWorkflow()">测试完整工作流</button>
+            <div id="workflowResult" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Kimi API 配置
+        const KIMI_CONFIG = {
+            apiKey: 'sk-btmPam7rYFJvMKKMZdGnVqGij2UPbO9ZJgho85L3RK5jQz0j',
+            baseUrl: 'https://api.moonshot.cn/v1',
+            model: 'kimi-k2-turbo-preview'
+        };
+
+        // 显示结果
+        function showResult(elementId, content, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${isSuccess ? 'success' : 'error'}`;
+            element.textContent = content;
+        }
+
+        // 显示加载状态
+        function showLoading(elementId, message = '正在处理...') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'result loading';
+            element.textContent = message;
+        }
+
+        // 测试基础连接
+        async function testBasicConnection() {
+            const resultId = 'basicResult';
+            showLoading(resultId, '正在测试Kimi API连接...');
+
+            try {
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: '请简单回复：Kimi API连接测试成功！'
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 100
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const content = data.choices[0].message.content;
+                    showResult(resultId, `✅ API连接成功！\n\n响应内容：\n${content}`, true);
+                } else {
+                    throw new Error('API响应格式不正确');
+                }
+
+            } catch (error) {
+                showResult(resultId, `❌ API连接失败：\n\n${error.message}`, false);
+                console.error('API测试错误:', error);
+            }
+        }
+
+        // 测试命名功能
+        async function testNamingFunction() {
+            const resultId = 'namingResult';
+            showLoading(resultId, '正在测试命名功能...');
+
+            try {
+                const prompt = `你是一位专业的中文起名师。请为姓"张"的男孩生成5个好听的名字，要求：
+1. 寓意美好
+2. 音韵和谐
+3. 笔画适中
+4. 现代大气
+
+请按以下格式输出：
+1. 张XX - 寓意说明
+2. 张XX - 寓意说明
+3. 张XX - 寓意说明
+4. 张XX - 寓意说明
+5. 张XX - 寓意说明`;
+
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一位专业品牌命名顾问，熟悉市场营销、语言学和文化内涵。请根据用户提供的信息，生成富有创意、易记、易传播的品牌或公司名字。'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.8
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const content = data.choices[0].message.content;
+                    showResult(resultId, `✅ 命名功能测试成功！\n\nAI生成的名字：\n\n${content}`, true);
+                } else {
+                    throw new Error('API响应格式不正确');
+                }
+
+            } catch (error) {
+                showResult(resultId, `❌ 命名功能测试失败：\n\n${error.message}`, false);
+                console.error('命名功能测试错误:', error);
+            }
+        }
+
+        // 测试完整工作流
+        async function testFullWorkflow() {
+            const resultId = 'workflowResult';
+            showLoading(resultId, '正在测试完整工作流...');
+
+            try {
+                // 模拟表单数据
+                const formData = {
+                    surname: '李',
+                    gender: 'female',
+                    birthDate: '2024-03-15',
+                    preferences: ['meaningful', 'elegant']
+                };
+
+                // 构建详细的命名提示词
+                const prompt = `请为以下信息生成10个优质的中文名字：
+
+姓氏：${formData.surname}
+性别：${formData.gender === 'male' ? '男' : '女'}
+出生日期：${formData.birthDate}
+风格偏好：${formData.preferences.join('、')}
+
+要求：
+1. 名字寓意深刻，承载美好期望
+2. 音韵和谐，朗朗上口
+3. 笔画适中，易于书写
+4. 符合现代审美
+5. 避免生僻字和不雅谐音
+
+请按以下格式输出每个名字：
+名字. XX - 寓意说明（20字内）
+拼音：xxx xxx
+五行：金木水火土
+评分：XX/100`;
+
+                const response = await fetch(`${KIMI_CONFIG.baseUrl}/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${KIMI_CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一位专业品牌命名顾问，熟悉市场营销、语言学和文化内涵。请根据用户提供的信息，生成富有创意、易记、易传播的品牌或公司名字。'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.8
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const content = data.choices[0].message.content;
+                    showResult(resultId, `✅ 完整工作流测试成功！\n\n输入信息：\n姓氏：${formData.surname}\n性别：${formData.gender === 'male' ? '男' : '女'}\n出生日期：${formData.birthDate}\n风格：${formData.preferences.join('、')}\n\nAI生成的结果：\n\n${content}`, true);
+                } else {
+                    throw new Error('API响应格式不正确');
+                }
+
+            } catch (error) {
+                showResult(resultId, `❌ 完整工作流测试失败：\n\n${error.message}`, false);
+                console.error('工作流测试错误:', error);
+            }
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Kimi API 测试页面已加载');
+            console.log('API配置:', {
+                baseUrl: KIMI_CONFIG.baseUrl,
+                model: KIMI_CONFIG.model,
+                apiKey: KIMI_CONFIG.apiKey.substring(0, 20) + '...'
+            });
+        });
+    </script>
+</body>
+</html>

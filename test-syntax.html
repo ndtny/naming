@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript语法测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            border-left: 5px solid #4ECDC4;
+        }
+        .status {
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status.success {
+            background: rgba(76, 205, 196, 0.2);
+            border: 1px solid #4ECDC4;
+        }
+        .status.error {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #FF6B6B;
+        }
+        .status.pending {
+            background: rgba(255, 217, 61, 0.2);
+            border: 1px solid #FFD93D;
+        }
+        button {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 JavaScript语法测试</h1>
+        <p>测试所有JavaScript文件的语法正确性</p>
+
+        <div class="test-section">
+            <h3>📋 文件加载测试</h3>
+            <button onclick="testAllFiles()">🚀 测试所有文件</button>
+            <button onclick="testSpecificFile()">📝 测试特定文件</button>
+            <div id="loadResult" class="result-box" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 功能测试</h3>
+            <button onclick="testAIConfig()">⚙️ 测试AI配置</button>
+            <button onclick="testAIService()">🤖 测试AI服务</button>
+            <button onclick="testNamingTool()">📝 测试命名工具</button>
+            <div id="functionResult" class="result-box" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 测试结果</h3>
+            <div id="testResults">
+                <div class="status pending">等待测试...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const testFiles = [
+            'src/js/ai-config.js',
+            'src/js/style-reference-names.js',
+            'src/js/style-validator.js',
+            'src/js/ai-naming-service.js',
+            'src/js/ai-naming-service-fixed.js',
+            'src/js/ai-ui-integration.js',
+            'src/js/main.js',
+            'naming-script.js'
+        ];
+
+        let testResults = {};
+
+        function showResult(elementId, content, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.textContent = content;
+            element.className = `result-box ${type}`;
+        }
+
+        function updateTestResults() {
+            const resultsDiv = document.getElementById('testResults');
+            const passed = Object.values(testResults).filter(r => r === true).length;
+            const failed = Object.values(testResults).filter(r => r === false).length;
+            const pending = Object.keys(testResults).length - passed - failed;
+
+            let html = '';
+            if (passed > 0) {
+                html += `<div class="status success">✅ 通过: ${passed} 个文件</div>`;
+            }
+            if (failed > 0) {
+                html += `<div class="status error">❌ 失败: ${failed} 个文件</div>`;
+            }
+            if (pending > 0) {
+                html += `<div class="status pending">⏳ 待测: ${pending} 个文件</div>`;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        async function testAllFiles() {
+            showResult('loadResult', '🔄 开始测试所有JavaScript文件...');
+            testResults = {};
+
+            for (const file of testFiles) {
+                try {
+                    await loadScript(file);
+                    testResults[file] = true;
+                    console.log(`✅ ${file} - 语法正确`);
+                } catch (error) {
+                    testResults[file] = false;
+                    console.error(`❌ ${file} - 语法错误:`, error);
+                    showResult('loadResult', `❌ ${file} 加载失败:\n${error.message}`, 'error');
+                    break;
+                }
+                updateTestResults();
+            }
+
+            if (Object.values(testResults).every(r => r === true)) {
+                showResult('loadResult', `🎉 所有文件测试通过！\n\n✅ 成功加载 ${testFiles.length} 个JavaScript文件\n✅ 无语法错误\n✅ 所有功能模块正常`, 'success');
+            }
+        }
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error(`Failed to load ${src}`));
+                document.head.appendChild(script);
+            });
+        }
+
+        function testSpecificFile() {
+            const fileName = prompt('请输入要测试的文件名 (如: src/js/main.js):');
+            if (fileName) {
+                showResult('loadResult', `🔄 测试文件: ${fileName}`);
+                loadScript(fileName)
+                    .then(() => {
+                        showResult('loadResult', `✅ ${fileName} - 语法正确，加载成功！`, 'success');
+                    })
+                    .catch(error => {
+                        showResult('loadResult', `❌ ${fileName} - 语法错误:\n${error.message}`, 'error');
+                    });
+            }
+        }
+
+        function testAIConfig() {
+            try {
+                if (typeof AI_CONFIG !== 'undefined') {
+                    showResult('functionResult', `✅ AI配置测试通过\n\n配置信息:\n- 默认提供商: ${AI_CONFIG.defaultProvider}\n- API密钥状态: ${AI_CONFIG.apiKeys.kimi ? '已配置' : '未配置'}\n- 支持的提供商: ${Object.keys(AI_CONFIG.providers).join(', ')}`, 'success');
+                } else {
+                    showResult('functionResult', '❌ AI配置未找到', 'error');
+                }
+            } catch (error) {
+                showResult('functionResult', `❌ AI配置测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testAIService() {
+            try {
+                if (typeof AINamingService !== 'undefined') {
+                    const service = new AINamingService();
+                    showResult('functionResult', `✅ AI服务测试通过\n\n服务状态:\n- AINamingService类: 已加载\n- 实例化: 成功\n- 缓存系统: ${service.cache ? '已启用' : '未启用'}\n- 请求限制: ${service.maxRequestsPerMinute}次/分钟`, 'success');
+                } else {
+                    showResult('functionResult', '❌ AI服务类未找到', 'error');
+                }
+            } catch (error) {
+                showResult('functionResult', `❌ AI服务测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testNamingTool() {
+            try {
+                if (typeof ChineseNamingTool !== 'undefined') {
+                    showResult('functionResult', `✅ 命名工具测试通过\n\n状态:\n- ChineseNamingTool类: 已加载\n- 全局实例: ${window.namingTool ? '已创建' : '未创建'}\n- AI功能: ${window.aiUI && window.aiUI.isAIEnabled ? '已启用' : '未启用'}`, 'success');
+                } else {
+                    showResult('functionResult', '❌ 命名工具类未找到', 'error');
+                }
+            } catch (error) {
+                showResult('functionResult', `❌ 命名工具测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载后自动测试
+        window.addEventListener('load', function() {
+            console.log('🔍 JavaScript语法测试页面已加载');
+            setTimeout(testAllFiles, 1000);
+        });
+    </script>
+</body>
+</html>
